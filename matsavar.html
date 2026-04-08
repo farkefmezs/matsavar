@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="tr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, user-scalable=no"
+        />
+        <title>🤖 Matsavar - Neon Matematik Chatbot</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                -webkit-tap-highlight-color: transparent;
+                -webkit-touch-callout: none;
+                -webkit-user-select: none;
+                -khtml-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+            }
+
+            body {
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(
+                    135deg,
+                    #0a0a0a 0%,
+                    #1a1a2e 50%,
+                    #16213e 100%
+                );
+                min-height: 100vh;
+                overflow-x: hidden;
+                position: relative;
+                touch-action: manipulation;
+            }
+
+            /* Neon arka plan efekti */
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background:
+                    radial-gradient(
+                        circle at 20% 80%,
+                        rgba(0, 255, 255, 0.1) 0%,
+                        transparent 50%
+                    ),
+                    radial-gradient(
+                        circle at 80% 20%,
+                        rgba(255, 0, 255, 0.1) 0%,
+                        transparent 50%
+                    ),
+                    radial-gradient(
+                        circle at 40% 40%,
+                        rgba(0, 255, 0, 0.05) 0%,
+                        transparent 50%
+                    );
+                pointer-events: none;
+                z-index: -1;
+            }
+
+            .app-container {
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+                max-width: 100%;
+                margin: 0 auto;
+                position: relative;
+            }
+
+            /* Header */
+            .header {
+                background: rgba(0, 0, 0, 0.9);
+                backdrop-filter: blur(20px);
+                padding: 15px 20px;
+                text-align: center;
+                border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+                position: relative;
+                box-shadow: 0 2px 20px rgba(0, 255, 255, 0.2);
+            }
+
+            .header::after {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 80%;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    #00ffff,
+                    transparent
+                );
+                box-shadow: 0 0 10px #00ffff;
+            }
+
+            .app-title {
+                font-size: 22px;
+                font-weight: bold;
+                color: #00ffff;
+                text-shadow: 0 0 20px #00ffff;
+                margin-bottom: 3px;
+                animation: glow 2s ease-in-out infinite alternate;
+            }
+
+            .app-subtitle {
+                font-size: 11px;
+                color: #888;
+                opacity: 0.8;
+            }
+
+            @keyframes glow {
+                from {
+                    text-shadow: 0 0 20px #00ffff;
+                }
+                to {
+                    text-shadow:
+                        0 0 30px #00ffff,
+                        0 0 40px #00ffff;
+                }
+            }
+
+            /* Stats Bar */
+            .stats-bar {
+                display: flex;
+                justify-content: space-around;
+                padding: 8px;
+                background: rgba(0, 0, 0, 0.6);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .stat-item {
+                text-align: center;
+                color: #fff;
+                font-size: 10px;
+            }
+
+            .stat-number {
+                font-size: 14px;
+                font-weight: bold;
+                color: #00ff88;
+                text-shadow: 0 0 10px #00ff88;
+            }
+
+            /* Chat Container */
+            .chat-container {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                padding: 15px;
+                overflow: hidden;
+            }
+
+            .chat-box {
+                flex: 1;
+                overflow-y: auto;
+                padding: 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                scroll-behavior: smooth;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            /* Scrollbar styling */
+            .chat-box::-webkit-scrollbar {
+                width: 3px;
+            }
+
+            .chat-box::-webkit-scrollbar-track {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 2px;
+            }
+
+            .chat-box::-webkit-scrollbar-thumb {
+                background: linear-gradient(45deg, #00ffff, #ff00ff);
+                border-radius: 2px;
+            }
+
+            /* Messages */
+            .message {
+                display: flex;
+                align-items: flex-end;
+                gap: 8px;
+                animation: messageSlide 0.3s ease-out;
+            }
+
+            @keyframes messageSlide {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .user-message {
+                justify-content: flex-end;
+            }
+
+            .bot-message {
+                justify-content: flex-start;
+            }
+
+            .avatar {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                border: 2px solid;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+                flex-shrink: 0;
+            }
+
+            .user-avatar {
+                background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+                border-color: #ff6b6b;
+                box-shadow: 0 0 12px rgba(255, 107, 107, 0.5);
+            }
+
+            .bot-avatar {
+                background: linear-gradient(45deg, #00ffff, #0088ff);
+                border-color: #00ffff;
+                box-shadow: 0 0 12px rgba(0, 255, 255, 0.5);
+            }
+
+            .message-content {
+                max-width: 75%;
+                padding: 12px 15px;
+                border-radius: 18px;
+                position: relative;
+                backdrop-filter: blur(10px);
+                word-wrap: break-word;
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            .user-message .message-content {
+                background: linear-gradient(
+                    135deg,
+                    rgba(255, 107, 107, 0.25),
+                    rgba(255, 142, 142, 0.15)
+                );
+                border: 1px solid rgba(255, 107, 107, 0.4);
+                color: #fff;
+                border-bottom-right-radius: 5px;
+            }
+
+            .bot-message .message-content {
+                background: linear-gradient(
+                    135deg,
+                    rgba(0, 255, 255, 0.25),
+                    rgba(0, 136, 255, 0.15)
+                );
+                border: 1px solid rgba(0, 255, 255, 0.4);
+                color: #fff;
+                border-bottom-left-radius: 5px;
+            }
+
+            .message-time {
+                font-size: 9px;
+                color: #888;
+                margin-top: 3px;
+                text-align: right;
+            }
+
+            .bot-message .message-time {
+                text-align: left;
+            }
+
+            /* Typing indicator */
+            .typing-indicator {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                padding: 12px 15px;
+                background: linear-gradient(
+                    135deg,
+                    rgba(0, 255, 255, 0.25),
+                    rgba(0, 136, 255, 0.15)
+                );
+                border: 1px solid rgba(0, 255, 255, 0.4);
+                border-radius: 18px;
+                border-bottom-left-radius: 5px;
+                max-width: 75%;
+            }
+
+            .typing-dots {
+                display: flex;
+                gap: 2px;
+            }
+
+            .typing-dot {
+                width: 5px;
+                height: 5px;
+                background: #00ffff;
+                border-radius: 50%;
+                animation: typingDot 1.4s infinite;
+            }
+
+            .typing-dot:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+            .typing-dot:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+            @keyframes typingDot {
+                0%,
+                60%,
+                100% {
+                    opacity: 0.3;
+                    transform: scale(0.8);
+                }
+                30% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            /* Input Area */
+            .input-area {
+                padding: 15px;
+                background: rgba(0, 0, 0, 0.9);
+                backdrop-filter: blur(20px);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .input-container {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(0, 255, 255, 0.3);
+                border-radius: 22px;
+                padding: 4px;
+                transition: all 0.3s ease;
+            }
+
+            .input-container:focus-within {
+                border-color: #00ffff;
+                box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            }
+
+            .user-input {
+                flex: 1;
+                background: transparent;
+                border: none;
+                padding: 10px 12px;
+                color: #fff;
+                font-size: 15px;
+                outline: none;
+                border-radius: 18px;
+            }
+
+            .user-input::placeholder {
+                color: #888;
+            }
+
+            /* Sadece isim girişi için klavye */
+            .user-input.name-input {
+                -webkit-user-select: text;
+                -moz-user-select: text;
+                -ms-user-select: text;
+                user-select: text;
+            }
+
+            /* Matematik girişi için klavye kapalı */
+            .user-input.math-input {
+                pointer-events: none;
+                cursor: default;
+            }
+
+            .send-button {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                border: none;
+                background: linear-gradient(45deg, #00ffff, #0088ff);
+                color: #000;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+                box-shadow: 0 0 12px rgba(0, 255, 255, 0.5);
+                font-size: 16px;
+                font-weight: bold;
+            }
+
+            .send-button:active {
+                transform: scale(0.95);
+                box-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+            }
+
+            /* Calculator Buttons */
+            .calculator-panel {
+                display: grid;
+                grid-template-columns: repeat(
+                    4,
+                    1fr
+                ); /* 4 sütunlu simetrik yapı */
+                gap: 6px;
+                margin-top: 10px;
+                padding: 12px;
+                background: rgba(0, 0, 0, 0.4);
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .calc-button {
+                padding: 12px;
+                border: 1px solid rgba(0, 255, 255, 0.3);
+                border-radius: 8px;
+                background: rgba(0, 255, 255, 0.1);
+                color: #00ffff;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                font-size: 16px;
+                font-weight: bold;
+                text-align: center;
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .calc-button:active {
+                background: rgba(0, 255, 255, 0.3);
+                box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+                transform: scale(0.95);
+            }
+
+            /* Clear ve Delete tuşları için özel renk */
+            .calc-button.action-button {
+                background: rgba(255, 0, 0, 0.15);
+                border-color: rgba(255, 0, 0, 0.4);
+                color: #ff6b6b;
+                box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+            }
+
+            .calc-button.action-button:active {
+                background: rgba(255, 0, 0, 0.3);
+                box-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+            }
+
+            /* Operatör tuşları için özel stil */
+            .calc-button.operator-button {
+                background: rgba(0, 128, 255, 0.2);
+                border-color: rgba(0, 128, 255, 0.4);
+                color: #88bbff;
+            }
+
+            .calc-button.operator-button:active {
+                background: rgba(0, 128, 255, 0.4);
+                box-shadow: 0 0 15px rgba(0, 128, 255, 0.6);
+            }
+
+            /* Theme Toggle */
+            .theme-toggle {
+                position: fixed;
+                top: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+                border-radius: 50%;
+                border: 2px solid #00ffff;
+                background: rgba(0, 0, 0, 0.8);
+                color: #00ffff;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+                transition: all 0.3s ease;
+                z-index: 1000;
+                touch-action: manipulation;
+            }
+
+            .theme-toggle:active {
+                box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+                transform: rotate(180deg) scale(0.9);
+            }
+
+            /* Light Theme */
+            .light-theme {
+                background: linear-gradient(
+                    135deg,
+                    #f0f2f5 0%,
+                    #e1e8ed 50%,
+                    #d4dce6 100%
+                );
+            }
+
+            .light-theme body::before {
+                background:
+                    radial-gradient(
+                        circle at 20% 80%,
+                        rgba(0, 123, 255, 0.1) 0%,
+                        transparent 50%
+                    ),
+                    radial-gradient(
+                        circle at 80% 20%,
+                        rgba(255, 0, 123, 0.1) 0%,
+                        transparent 50%
+                    );
+            }
+
+            .light-theme .header {
+                background: rgba(255, 255, 255, 0.95);
+                border-bottom-color: rgba(0, 123, 255, 0.3);
+            }
+
+            .light-theme .app-title {
+                color: #007bff;
+                text-shadow: 0 0 20px #007bff;
+            }
+
+            .light-theme .message-content {
+                color: #333;
+            }
+
+            .light-theme .user-input {
+                color: #333;
+            }
+
+            /* Success Animation */
+            .success-animation {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 50px;
+                color: #00ff88;
+                text-shadow: 0 0 25px #00ff88;
+                animation: successPop 1s ease-out;
+                pointer-events: none;
+                z-index: 1000;
+            }
+
+            @keyframes successPop {
+                0% {
+                    opacity: 0;
+                    transform: translate(-50%, -50%) scale(0);
+                }
+                50% {
+                    opacity: 1;
+                    transform: translate(-50%, -50%) scale(1.2);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translate(-50%, -50%) scale(1);
+                }
+            }
+
+            /* Responsive */
+            @media (max-width: 480px) {
+                .app-container {
+                    height: 100vh;
+                }
+
+                .chat-container {
+                    padding: 10px;
+                }
+
+                .message-content {
+                    max-width: 80%;
+                    font-size: 13px;
+                }
+
+                .calculator-panel {
+                    gap: 4px;
+                    padding: 8px;
+                }
+
+                .calc-button {
+                    padding: 10px;
+                    font-size: 14px;
+                }
+            }
+
+            /* Particle Effect */
+            .particle {
+                position: fixed;
+                width: 3px;
+                height: 3px;
+                background: #00ffff;
+                border-radius: 50%;
+                pointer-events: none;
+                animation: particle 3s linear infinite;
+            }
+
+            @keyframes particle {
+                0% {
+                    opacity: 1;
+                    transform: translateY(0) rotate(0deg);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(-100vh) rotate(360deg);
+                }
+            }
+
+            /* Welcome Animation (Gizli) */
+            .welcome-animation {
+                display: none; /* Bu sınıf artık görünmeyecek */
+            }
+        </style>
+    </head>
+    <body>
+        <div class="theme-toggle" onclick="toggleTheme()" title="Tema Değiştir">
+            🌙
+        </div>
+
+        <div class="app-container">
+            <div class="header">
+                <div class="app-title">🤖 MATSAVAR</div>
+                <div class="app-subtitle">Neon Matematik Chatbot</div>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number" id="solved-count">0</div>
+                    <div>Çözülen</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="level">1</div>
+                    <div>Seviye</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="streak">0</div>
+                    <div>Seri</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="accuracy">100%</div>
+                    <div>Doğruluk</div>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-box" id="chat-box"></div>
+
+                <div class="input-area">
+                    <div class="input-container">
+                        <input
+                            type="text"
+                            class="user-input name-input"
+                            id="user-input"
+                            placeholder="İsminizi yazın..."
+                            autocomplete="off"
+                            autocorrect="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                        />
+                        <button
+                            class="send-button"
+                            onclick="sendMessage()"
+                            title="Gönder"
+                        >
+                            ➤
+                        </button>
+                    </div>
+
+                    <div
+                        class="calculator-panel"
+                        id="calculator-panel"
+                        style="display: none"
+                    >
+                        <div
+                            class="calc-button action-button"
+                            onclick="clearInput()"
+                        >
+                            C
+                        </div>
+                        <div
+                            class="calc-button operator-button"
+                            onclick="insertSymbol('(')"
+                        >
+                            (
+                        </div>
+                        <div
+                            class="calc-button operator-button"
+                            onclick="insertSymbol(')')"
+                        >
+                            )
+                        </div>
+                        <div
+                            class="calc-button operator-button"
+                            onclick="insertSymbol('÷')"
+                        >
+                            ÷
+                        </div>
+
+                        <div class="calc-button" onclick="insertSymbol('7')">
+                            7
+                        </div>
+                        <div class="calc-button" onclick="insertSymbol('8')">
+                            8
+                        </div>
+                        <div class="calc-button" onclick="insertSymbol('9')">
+                            9
+                        </div>
+                        <div
+                            class="calc-button operator-button"
+                            onclick="insertSymbol('×')"
+                        >
+                            ×
+                        </div>
+
+                        <div class="calc-button" onclick="insertSymbol('4')">
+                            4
+                        </div>
+                        <div class="calc-button" onclick="insertSymbol('5')">
+                            5
+                        </div>
+                        <div class="calc-button" onclick="insertSymbol('6')">
+                            6
+                        </div>
+                        <div
+                            class="calc-button operator-button"
+                            onclick="insertSymbol('-')"
+                        >
+                            -
+                        </div>
+
+                        <div class="calc-button" onclick="insertSymbol('1')">
+                            1
+                        </div>
+                        <div class="calc-button" onclick="insertSymbol('2')">
+                            2
+                        </div>
+                        <div class="calc-button" onclick="insertSymbol('3')">
+                            3
+                        </div>
+                        <div
+                            class="calc-button operator-button"
+                            onclick="insertSymbol('+')"
+                        >
+                            +
+                        </div>
+
+                        <div class="calc-button" onclick="insertSymbol('0')">
+                            0
+                        </div>
+                        <div class="calc-button" onclick="insertSymbol('.')">
+                            .
+                        </div>
+                        <div
+                            class="calc-button action-button"
+                            onclick="deleteLastChar()"
+                        >
+                            ⌫
+                        </div>
+                        <div
+                            class="calc-button operator-button"
+                            onclick="sendMessage()"
+                        >
+                            =
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Global Variables
+            let userName = "";
+            let isWaitingForName = true;
+            let messageCount = 0;
+            let solvedCount = 0;
+            let correctAnswers = 0;
+            let totalAnswers = 0;
+            let currentStreak = 0;
+            let userLevel = 1;
+            let isLightTheme = false;
+            let lastProblemAnswer = null;
+
+            // Speech Synthesis API - İlgili değişkenler ve fonksiyonlar kaldırıldı
+            // const synth = window.speechSynthesis;
+            // let voice = null;
+
+            // Initialize App
+            function initializeApp() {
+                loadUserData();
+                startChat();
+                createParticles();
+                updateStats();
+
+                // Mobil için touch event'leri
+                document.addEventListener("touchstart", function () {}, {
+                    passive: true,
+                });
+
+                // Prevent zoom on double tap
+                let lastTouchEnd = 0;
+                document.addEventListener(
+                    "touchend",
+                    function (event) {
+                        let now = new Date().getTime();
+                        if (now - lastTouchEnd <= 300) {
+                            event.preventDefault();
+                        }
+                        lastTouchEnd = now;
+                    },
+                    false,
+                );
+
+                // Ses ayarlarını yükleme kaldırıldı
+                // loadVoices();
+            }
+
+            // Sesleri yükleme ve Türkçe sesi bulma fonksiyonu kaldırıldı
+            /*
+        function loadVoices() {
+            if (synth.onvoiceschanged !== undefined) {
+                synth.onvoiceschanged = () => {
+                    const voices = synth.getVoices();
+                    voice = voices.find(v => v.lang === 'tr-TR' || v.lang.startsWith('tr'));
+                    if (!voice && voices.length > 0) { // If no Turkish voice, pick first available
+                        voice = voices[0];
+                    }
+                };
+            }
+        }
+        */
+
+            // Sesli okuma fonksiyonu kaldırıldı
+            /*
+        function speak(text) {
+            if (synth.speaking) {
+                synth.cancel(); // Mevcut konuşmayı durdur
+            }
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = voice;
+            utterance.lang = 'tr-TR';
+            utterance.rate = 1.2; // Konuşma hızı
+            utterance.pitch = 1; // Ton
+            synth.speak(utterance);
+        }
+        */
+
+            // Local Storage Functions
+            function saveUserData() {
+                const userData = {
+                    userName,
+                    solvedCount,
+                    correctAnswers,
+                    totalAnswers,
+                    currentStreak,
+                    userLevel,
+                    isLightTheme,
+                };
+                localStorage.setItem("matsavarData", JSON.stringify(userData));
+            }
+
+            function loadUserData() {
+                const saved = localStorage.getItem("matsavarData");
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    userName = data.userName || "";
+                    solvedCount = data.solvedCount || 0;
+                    correctAnswers = data.correctAnswers || 0;
+                    totalAnswers = data.totalAnswers || 0;
+                    currentStreak = data.currentStreak || 0;
+                    userLevel = data.userLevel || 1;
+                    isLightTheme = data.isLightTheme || false;
+
+                    if (userName) {
+                        isWaitingForName = false;
+                        switchToMathMode();
+                    }
+
+                    if (isLightTheme) {
+                        document.body.classList.add("light-theme");
+                        document.querySelector(".theme-toggle").textContent =
+                            "☀️";
+                    }
+                }
+            }
+
+            // Chat Functions
+            function startChat() {
+                if (!userName) {
+                    displayBotMessage(
+                        "Merhaba! 👋 İsmini öğrenebilir miyim? 😁",
+                    );
+                } else {
+                    displayBotMessage(
+                        `Tekrar hoş geldin ${userName}! 🎉 Matematik problemlerini çözmeye hazır mısın? 🧮`,
+                    );
+                }
+            }
+
+            function displayBotMessage(message, delay = 0) {
+                if (delay > 0) {
+                    showTypingIndicator();
+                    setTimeout(() => {
+                        hideTypingIndicator();
+                        addMessage(message, false);
+                        // speak(message); // Mesajı sesli oku - kaldırıldı
+                    }, delay);
+                } else {
+                    addMessage(message, false);
+                    // speak(message); // Mesajı sesli oku - kaldırıldı
+                }
+            }
+
+            function addMessage(text, isUser) {
+                const chatBox = document.getElementById("chat-box");
+                const messageDiv = document.createElement("div");
+                messageDiv.className = `message ${isUser ? "user-message" : "bot-message"}`;
+
+                const avatar = document.createElement("div");
+                avatar.className = `avatar ${isUser ? "user-avatar" : "bot-avatar"}`;
+                avatar.textContent = isUser ? "👤" : "🤖";
+
+                const content = document.createElement("div");
+                content.className = "message-content";
+                content.textContent = text;
+
+                const time = document.createElement("div");
+                time.className = "message-time";
+                time.textContent = new Date().toLocaleTimeString("tr-TR", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                });
+
+                content.appendChild(time);
+
+                if (isUser) {
+                    messageDiv.appendChild(content);
+                    messageDiv.appendChild(avatar);
+                } else {
+                    messageDiv.appendChild(avatar);
+                    messageDiv.appendChild(content);
+                }
+
+                chatBox.appendChild(messageDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+
+                // Haptic feedback simulation
+                simulateHaptic();
+
+                messageCount++;
+            }
+
+            function showTypingIndicator() {
+                const chatBox = document.getElementById("chat-box");
+                const typingDiv = document.createElement("div");
+                typingDiv.className = "message bot-message";
+                typingDiv.id = "typing-indicator";
+
+                const avatar = document.createElement("div");
+                avatar.className = "avatar bot-avatar";
+                avatar.textContent = "🤖";
+
+                const indicator = document.createElement("div");
+                indicator.className = "typing-indicator";
+                indicator.innerHTML = `
+                <span style="color: #00ffff; margin-right: 8px; font-size: 12px;">Yazıyor</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+
+                typingDiv.appendChild(avatar);
+                typingDiv.appendChild(indicator);
+                chatBox.appendChild(typingDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            function hideTypingIndicator() {
+                const indicator = document.getElementById("typing-indicator");
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+
+            function sendMessage() {
+                const input = document.getElementById("user-input");
+                const message = input.value.trim();
+
+                if (!message && !isWaitingForName) return; // Matematik modunda boş mesaj gönderme
+
+                addMessage(message, true);
+                input.value = "";
+
+                if (isWaitingForName) {
+                    handleNameInput(message);
+                } else {
+                    handleMathInput(message);
+                }
+            }
+
+            function handleNameInput(name) {
+                userName = name;
+                isWaitingForName = false;
+                saveUserData();
+
+                // showWelcomeAnimation(); // Bu satır kaldırıldı veya yorum satırı yapıldı
+
+                displayBotMessage(
+                    `Hoş geldin ${userName}! 🎉 Tanıştığımıza memnun oldum! Ben Matsavar, senin matematik asistanın! 🤖✨`,
+                    1500,
+                );
+
+                setTimeout(() => {
+                    displayBotMessage(
+                        "Matematik problemlerini çözmek için hazırım! Aşağıdaki hesap makinesini kullanabilirsin! 🧮",
+                        1000,
+                    );
+                    switchToMathMode();
+                }, 3500);
+            }
+
+            function switchToMathMode() {
+                const input = document.getElementById("user-input");
+                const calculator = document.getElementById("calculator-panel");
+
+                // Input'u matematik moduna geçir
+                input.className = "user-input math-input";
+                input.placeholder = "Hesap makinesini kullanın...";
+                input.readOnly = true; // Sadece hesap makinesi tuşlarıyla giriş yapılsın
+
+                // Hesap makinesini göster
+                calculator.style.display = "grid";
+            }
+
+            function handleMathInput(input) {
+                // Normalize input - replace Turkish operators with standard ones
+                let normalizedInput = input
+                    .replace(/×/g, "*")
+                    .replace(/÷/g, "/")
+                    .replace(/x/gi, "*")
+                    .replace(/:/g, "/")
+                    .replace(/,/g, ".");
+
+                try {
+                    // Security check - only allow safe mathematical expressions
+                    if (!/^[0-9+\-*/.() ]+$/.test(normalizedInput)) {
+                        displayBotMessage(
+                            "Sadece matematik işlemleri yapabilirsin! Lütfen hesap makinesini kullan. 🔢",
+                            1000,
+                        );
+                        return;
+                    }
+
+                    const result = eval(normalizedInput);
+                    lastProblemAnswer = result;
+
+                    if (isNaN(result) || !isFinite(result)) {
+                        displayBotMessage(
+                            "Bu işlem geçerli değil! Lütfen doğru bir matematik işlemi yap. 🤔",
+                            1000,
+                        );
+                        return;
+                    }
+
+                    // Determine difficulty and response
+                    const difficulty = getDifficulty(normalizedInput, result);
+                    const response = getResponseByDifficulty(
+                        difficulty,
+                        result,
+                    );
+
+                    displayBotMessage(response, 2000);
+
+                    // Update stats
+                    solvedCount++;
+                    correctAnswers++;
+                    totalAnswers++;
+                    currentStreak++;
+                    updateLevel();
+                    updateStats();
+                    saveUserData();
+
+                    // Show success animation
+                    showSuccessAnimation();
+
+                    // Generate follow-up question
+                    setTimeout(() => {
+                        generateFollowUpQuestion(difficulty);
+                    }, 4000);
+                } catch (error) {
+                    displayBotMessage(
+                        "Bu işlemi çözemedim! Lütfen doğru bir formatta girildiğinden emin ol. 🤖",
+                        1500,
+                    );
+                }
+            }
+
+            function getDifficulty(expression, result) {
+                const hasDecimals = expression.includes(".");
+                const hasMultipleOperations =
+                    (expression.match(/[+\-*/]/g) || []).length > 1;
+                const resultSize = Math.abs(result);
+
+                if (hasDecimals || hasMultipleOperations || resultSize > 1000) {
+                    return "hard";
+                } else if (resultSize > 100) {
+                    return "medium";
+                } else {
+                    return "easy";
+                }
+            }
+
+            function getResponseByDifficulty(difficulty, result) {
+                const responses = {
+                    easy: [
+                        `Kolay geldi! 😄 Sonuç: ${result}`,
+                        `Basit! 👍 Cevap: ${result}`,
+                        `Hemen çözdüm! ⚡ Sonuç: ${result}`,
+                    ],
+                    medium: [
+                        `Güzel bir işlem! 🤔 Sonuç: ${result}`,
+                        `Biraz düşündüm ama çözdüm! 💭 Cevap: ${result}`,
+                        `Orta seviye! 📊 Sonuç: ${result}`,
+                    ],
+                    hard: [
+                        `Zordu ama başardım! 🔥 Sonuç: ${result}`,
+                        `Kompleks işlem! 🧠 Cevap: ${result}`,
+                        `Bu bayağı zordu! 💪 Sonuç: ${result}`,
+                    ],
+                };
+
+                const responseArray = responses[difficulty];
+                return responseArray[
+                    Math.floor(Math.random() * responseArray.length)
+                ];
+            }
+
+            function generateFollowUpQuestion(lastDifficulty) {
+                const questions = {
+                    easy: [
+                        "Başka bir kolay işlem dener misin? 🔢",
+                        "Bir çarpma işlemi yapmaya ne dersin? ✖️",
+                        "Şimdi biraz daha zor bir şey deneyelim! 📈",
+                    ],
+                    medium: [
+                        "Harika! Daha karmaşık bir işlem yapmaya hazır mısın? 🚀",
+                        "Bu seviyede devam edelim! Başka bir işlem? 💫",
+                        "Matematik yeteneğin gelişiyor! Devam et! ⭐",
+                    ],
+                    hard: [
+                        "Mükemmel! Sen gerçek bir matematik ustasısın! 👑",
+                        "İnanılmaz! Daha da zor işlemler getirebilirsin! 🏆",
+                        "Seviye atladın! Tebrikler! 🎉",
+                    ],
+                };
+
+                const questionArray = questions[lastDifficulty];
+                const randomQuestion =
+                    questionArray[
+                        Math.floor(Math.random() * questionArray.length)
+                    ];
+                displayBotMessage(randomQuestion, 1000);
+            }
+
+            // Calculator Functions
+            function insertSymbol(symbol) {
+                const input = document.getElementById("user-input");
+                input.value += symbol;
+
+                // Haptic feedback
+                simulateHaptic();
+
+                // Sesli okuma kaldırıldı
+                // if (symbol === '÷') speak('bölü');
+                // else if (symbol === '×') speak('çarpı');
+                // else if (symbol === '-') speak('eksi');
+                // else if (symbol === '+') speak('artı');
+                // else if (symbol === '.') speak('nokta');
+                // else if (symbol === '(') speak('parantez aç');
+                // else if (symbol === ')') speak('parantez kapat');
+                // else if (symbol === '=') speak('eşittir');
+                // else speak(symbol); // Sayıları direkt oku
+            }
+
+            function clearInput() {
+                document.getElementById("user-input").value = "";
+                simulateHaptic();
+                // speak('temizle'); // Sesli okuma kaldırıldı
+            }
+
+            // Delete Last Character Function
+            function deleteLastChar() {
+                const input = document.getElementById("user-input");
+                input.value = input.value.slice(0, -1);
+                simulateHaptic();
+                // speak('sil'); // Sesli okuma kaldırıldı
+            }
+
+            // Stats and Level System
+            function updateStats() {
+                document.getElementById("solved-count").textContent =
+                    solvedCount;
+                document.getElementById("level").textContent = userLevel;
+                document.getElementById("streak").textContent = currentStreak;
+
+                const accuracy =
+                    totalAnswers > 0
+                        ? Math.round((correctAnswers / totalAnswers) * 100)
+                        : 100;
+                document.getElementById("accuracy").textContent =
+                    accuracy + "%";
+            }
+
+            function updateLevel() {
+                const newLevel = Math.floor(solvedCount / 10) + 1;
+                if (newLevel > userLevel) {
+                    userLevel = newLevel;
+                    displayBotMessage(
+                        `🎉 Tebrikler! Seviye ${userLevel}'e yükseldin! 🆙`,
+                        1000,
+                    );
+                    showSuccessAnimation("🆙");
+                }
+            }
+
+            // Visual Effects
+            function showSuccessAnimation(emoji = "✨") {
+                const animation = document.createElement("div");
+                animation.className = "success-animation";
+                animation.textContent = emoji;
+                document.body.appendChild(animation);
+
+                setTimeout(() => {
+                    animation.remove();
+                }, 1000);
+            }
+
+            // showWelcomeAnimation fonksiyonu kaldırıldı
+            /*
+        function showWelcomeAnimation() {
+            const animation = document.createElement('div');
+            animation.className = 'welcome-animation';
+            animation.textContent = '🎉 Hoş Geldin! 🎉';
+            document.body.appendChild(animation);
+            
+            setTimeout(() => {
+                animation.remove();
+            }, 2000);
+        }
+        */
+
+            // Theme Toggle
+            function toggleTheme() {
+                isLightTheme = !isLightTheme;
+                document.body.classList.toggle("light-theme", isLightTheme);
+                document.querySelector(".theme-toggle").textContent =
+                    isLightTheme ? "☀️" : "🌙";
+                saveUserData();
+                simulateHaptic();
+                // speak(isLightTheme ? 'açık tema' : 'koyu tema'); // Sesli okuma kaldırıldı
+            }
+
+            // Particle Effect
+            function createParticles() {
+                for (let i = 0; i < 20; i++) {
+                    const particle = document.createElement("div");
+                    particle.className = "particle";
+                    particle.style.left = `${Math.random() * 100}vw`;
+                    particle.style.animationDuration = `${3 + Math.random() * 2}s`;
+                    particle.style.animationDelay = `-${Math.random() * 3}s`;
+                    particle.style.opacity = `${0.2 + Math.random() * 0.8}`;
+                    document.body.appendChild(particle);
+                }
+            }
+
+            // Haptic Feedback (Vibration)
+            function simulateHaptic() {
+                if (navigator.vibrate) {
+                    navigator.vibrate(50); // Titreşim süresi milisaniye cinsinden
+                }
+            }
+
+            // Event Listeners
+            document.addEventListener("DOMContentLoaded", initializeApp);
+
+            // Enter tuşu ile mesaj gönderme
+            document
+                .getElementById("user-input")
+                .addEventListener("keypress", function (event) {
+                    if (event.key === "Enter") {
+                        sendMessage();
+                    }
+                });
+        </script>
+    </body>
+</html>
